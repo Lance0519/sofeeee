@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Clinic Appointment System</title>
+    <link rel="stylesheet" href="../common/common.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="../home/index.html" class="logo">
+                    <img src="../assets/images/logo.png" alt="M.C DENTAL CLINIC Logo" class="logo-img">
+                    <span class="logo-text">M.C DENTAL CLINIC</span>
+                </a>
+                <div class="user-nav">
+                    <span class="user-name" id="userName"></span>
+                    <button onclick="Auth.logout()" class="btn-logout">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <div class="sidebar-overlay"></div>
+        <div class="dashboard-wrapper">
+            <!-- Left Sidebar Navigation -->
+            <aside class="sidebar-nav">
+                <nav class="sidebar-menu">
+                    <button class="sidebar-item tab-btn active" data-tab="staff" onclick="switchTab('staff')">
+                        <span class="sidebar-text">Staff Management</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="reports" onclick="switchTab('reports')">
+                        <span class="sidebar-text">Reports & Analytics</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="doctors" onclick="switchTab('doctors')">
+                        <span class="sidebar-text">Dentist Management</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="services" onclick="switchTab('services')">
+                        <span class="sidebar-text">Service Management</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="promos" onclick="switchTab('promos')">
+                        <span class="sidebar-text">Promo Management</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="schedules" onclick="switchTab('schedules')">
+                        <span class="sidebar-text">Schedule Management</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="appointments" onclick="switchTab('appointments')">
+                        <span class="sidebar-text">All Appointments</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="patients" onclick="switchTab('patients')">
+                        <span class="sidebar-text">Patient Profiles</span>
+                    </button>
+                    <button class="sidebar-item tab-btn" data-tab="audit" onclick="switchTab('audit')">
+                        <span class="sidebar-text">Audit Log</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <div class="dashboard-content">
+                <div class="container">
+                    <div class="dashboard-header">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu" style="display: none; background: transparent; border: 2px solid var(--gold-primary); color: var(--gold-primary); width: 40px; height: 40px; border-radius: var(--radius-md); cursor: pointer; align-items: center; justify-content: center;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="3" y1="12" x2="21" y2="12"/>
+                                    <line x1="3" y1="6" x2="21" y2="6"/>
+                                    <line x1="3" y1="18" x2="21" y2="18"/>
+                                </svg>
+                            </button>
+                            <h1 class="dashboard-title">Admin Dashboard</h1>
+                        </div>
+                        <button onclick="refreshAllData()" class="btn btn-secondary" title="Refresh all data">
+                            Refresh All Data
+                        </button>
+                    </div>
+
+                    <!-- Statistics Overview -->
+                    <div style="margin-bottom: 2rem;">
+                        <h2 style="color: var(--text-primary); margin-bottom: 1rem;">System Overview</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card stat-card-primary clickable-stat" onclick="switchTab('appointments')" style="cursor: pointer;">
+                                <div class="stat-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                    </svg>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalAppointments">0</div>
+                                    <div class="stat-label">Total Appointments</div>
+                                </div>
+                            </div>
+                            <div class="stat-card stat-card-success clickable-stat" onclick="switchTab('patients')" style="cursor: pointer;">
+                                <div class="stat-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalPatients">0</div>
+                                    <div class="stat-label">Total Patients</div>
+                                </div>
+                            </div>
+                            <div class="stat-card stat-card-info clickable-stat" onclick="switchTab('doctors')" style="cursor: pointer;">
+                                <div class="stat-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="12" cy="7" r="4"/>
+                                    </svg>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalDoctors">0</div>
+                                    <div class="stat-label">Total Dentists</div>
+                                </div>
+                            </div>
+                            <div class="stat-card stat-card-warning clickable-stat" onclick="switchTab('services')" style="cursor: pointer;">
+                                <div class="stat-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2L2 7v10c0 5 4 8 10 10 6-2 10-5 10-10V7l-10-5z"/>
+                                        <path d="M12 8v8"/>
+                                        <path d="M8 12h8"/>
+                                    </svg>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalServices">0</div>
+                                    <div class="stat-label">Total Services</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+            <!-- Reports Tab -->
+            <div id="reportsTab" class="tab-content">
+                <div class="section-header">
+                    <h2>Reports & Analytics</h2>
+                    <button onclick="refreshReports()" class="btn btn-primary">Refresh Reports</button>
+                </div>
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <div class="report-icon">📊</div>
+                        <div class="report-info">
+                            <div class="report-value" id="totalPatientVisits">0</div>
+                            <div class="report-label">Total Patient Visits</div>
+                            <div class="report-description">All appointments (including cancelled)</div>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-icon">✅</div>
+                        <div class="report-info">
+                            <div class="report-value" id="totalCompletedAppointments">0</div>
+                            <div class="report-label">Completed Appointments</div>
+                            <div class="report-description">Successfully completed treatments</div>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-icon">⏳</div>
+                        <div class="report-info">
+                            <div class="report-value" id="totalPendingAppointments">0</div>
+                            <div class="report-label">Pending Appointments</div>
+                            <div class="report-description">Awaiting confirmation</div>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-icon">📅</div>
+                        <div class="report-info">
+                            <div class="report-value" id="totalConfirmedAppointments">0</div>
+                            <div class="report-label">Confirmed Appointments</div>
+                            <div class="report-description">Upcoming scheduled visits</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Management Tab -->
+            <div id="staffTab" class="tab-content active">
+                <div class="section-header">
+                    <h2>Staff Accounts</h2>
+                    <button onclick="showCreateStaffModal()" class="btn btn-primary">
+                        + Create Staff Account
+                    </button>
+                </div>
+                <div id="staffList" class="data-grid"></div>
+            </div>
+
+            <!-- Doctors Management Tab -->
+            <div id="doctorsTab" class="tab-content">
+                <div class="section-header">
+                    <h2>Dentists</h2>
+                    <button onclick="showCreateDoctorModal()" class="btn btn-primary">
+                        + Add Dentist
+                    </button>
+                </div>
+                <div id="doctorsList" class="data-grid"></div>
+            </div>
+
+            <!-- Services Management Tab -->
+            <div id="servicesTab" class="tab-content">
+                <div class="section-header">
+                    <h2>Services</h2>
+                    <button onclick="showCreateServiceModal()" class="btn btn-primary">
+                        + Add Service
+                    </button>
+                </div>
+                <div id="servicesList" class="data-grid"></div>
+            </div>
+
+            <!-- Promos Management Tab -->
+            <div id="promosTab" class="tab-content">
+                <div class="section-header">
+                    <h2>Special Promotions</h2>
+                    <button onclick="showCreatePromoModal()" class="btn btn-primary">
+                        + Add Promotion
+                    </button>
+                </div>
+                <div id="promosList" class="data-grid"></div>
+            </div>
+
+            <!-- Schedules Management Tab -->
+            <div id="schedulesTab" class="tab-content">
+                <div class="section-header">
+                    <h2>Dentist Schedules</h2>
+                    <button onclick="showCreateScheduleModal()" class="btn btn-primary">
+                        + Add Schedule
+                    </button>
+                </div>
+                <div id="schedulesList"></div>
+            </div>
+
+            <!-- Appointments Tab -->
+            <div id="appointmentsTab" class="tab-content">
+                <div class="section-header">
+                    <h2>All Appointments</h2>
+                </div>
+                <div id="appointmentsList"></div>
+            </div>
+
+            <!-- Patients Tab -->
+            <div id="patientsTab" class="tab-content">
+                <div class="section-header">
+                    <h2>Patient Profiles</h2>
+                    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="adminPatientSearchInput" placeholder="Search patients by name, email, phone, or username..." 
+                               style="padding: 0.5rem 1rem; background: white; border: 1px solid var(--gray-medium); 
+                               border-radius: var(--radius-md); color: var(--text-color); width: 400px; max-width: 100%;">
+                        <button onclick="clearAdminPatientFilter()" class="btn btn-secondary">Clear Filter</button>
+                    </div>
+                </div>
+                <div id="patientsList" class="data-grid"></div>
+            </div>
+
+            <!-- Audit Log Tab -->
+            <div id="auditTab" class="tab-content">
+                <div class="section-header">
+                    <h2>Audit Log</h2>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <select id="auditFilter" onchange="filterAuditLog()" style="padding: 0.5rem 1rem; background: white; border: 1px solid var(--gray-medium); border-radius: var(--radius-md); color: black;">
+                            <option value="all">All Activities</option>
+                            <option value="appointment">Appointment Bookings</option>
+                            <option value="patient">Patient Data Access</option>
+                            <option value="update">Patient Detail Updates</option>
+                            <option value="staff">Staff Management</option>
+                            <option value="doctor">Doctor Management</option>
+                            <option value="service">Service Management</option>
+                            <option value="schedule">Schedule Management</option>
+                        </select>
+                        <button onclick="clearAuditLog()" class="btn btn-danger" id="clearAuditLogBtn">Clear Log</button>
+                    </div>
+                </div>
+                <div id="auditLogList" class="data-grid"></div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Staff Modal -->
+    <div id="createStaffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Create Staff Account</div>
+            <form id="createStaffForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="staffName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="staffUsername" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="staffEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="staffPassword" class="form-control" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateStaffModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Doctor Modal -->
+    <div id="createDoctorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add Dentist</div>
+            <form id="createDoctorForm">
+                <div class="form-group">
+                    <label>Dentist Name</label>
+                    <input type="text" id="doctorName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Specialty</label>
+                    <select id="doctorSpecialty" class="form-control" required>
+                        <option value="">Select Specialty</option>
+                        <option value="General Dentistry">General Dentistry</option>
+                        <option value="Orthodontics">Orthodontics</option>
+                        <option value="Oral Surgery">Oral Surgery</option>
+                        <option value="Prosthodontics">Prosthodontics</option>
+                        <option value="Cosmetic Dentistry">Cosmetic Dentistry</option>
+                        <option value="Endodontics">Endodontics</option>
+                        <option value="Periodontics">Periodontics</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Available</label>
+                    <select id="doctorAvailable" class="form-control">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateDoctorModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Dentist</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Promo Modal -->
+    <div id="createPromoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add Promotion</div>
+            <form id="createPromoForm">
+                <div class="form-group">
+                    <label>Promotion Title</label>
+                    <input type="text" id="promoTitle" class="form-control" placeholder="e.g., Summer Teeth Whitening Special" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="promoDescription" class="form-control" rows="3" placeholder="Describe the promotion details..." required></textarea>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>Discount Badge</label>
+                        <input type="text" id="promoDiscount" class="form-control" placeholder="e.g., 20% OFF, ₱500 OFF" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Valid Until</label>
+                        <input type="date" id="promoValidUntil" class="form-control">
+                    </div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>Original Price (Optional)</label>
+                        <input type="text" id="promoOriginalPrice" class="form-control" placeholder="e.g., ₱10,000">
+                    </div>
+                    <div class="form-group">
+                        <label>Promo Price</label>
+                        <input type="text" id="promoPrice" class="form-control" placeholder="e.g., ₱8,000" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreatePromoModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Promotion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Promo Modal -->
+    <div id="editPromoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Promotion</div>
+            <form id="editPromoForm">
+                <input type="hidden" id="editPromoId">
+                <div class="form-group">
+                    <label>Promotion Title</label>
+                    <input type="text" id="editPromoTitle" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="editPromoDescription" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>Discount Badge</label>
+                        <input type="text" id="editPromoDiscount" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Valid Until</label>
+                        <input type="date" id="editPromoValidUntil" class="form-control">
+                    </div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>Original Price (Optional)</label>
+                        <input type="text" id="editPromoOriginalPrice" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Promo Price</label>
+                        <input type="text" id="editPromoPrice" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditPromoModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Promotion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Service Modal -->
+    <div id="createServiceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add Service</div>
+            <form id="createServiceForm">
+                <div class="form-group">
+                    <label>Service Name</label>
+                    <input type="text" id="serviceName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="serviceDescription" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Duration</label>
+                    <input type="text" id="serviceDuration" class="form-control" placeholder="e.g., 30 mins" required>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" id="servicePrice" class="form-control" placeholder="e.g., $50" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateServiceModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Schedule Modal -->
+    <div id="createScheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add Schedule</div>
+            <form id="createScheduleForm">
+                <div class="form-group">
+                    <label>Dentist</label>
+                    <select id="scheduleDoctor" class="form-control" required>
+                        <option value="">Select Dentist</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Day of Week</label>
+                    <select id="scheduleDay" class="form-control" required>
+                        <option value="">Select Day</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                        <option value="Sunday">Sunday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Start Time</label>
+                    <input type="time" id="scheduleStartTime" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>End Time</label>
+                    <input type="time" id="scheduleEndTime" class="form-control" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateScheduleModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patient Profile Modal -->
+    <div id="patientProfileModal" class="modal">
+        <div class="modal-content" style="width: 90%; max-width: 1200px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header patient-profile-header">
+                <span id="patientProfileTitle" class="patient-profile-title">Patient Profile</span>
+                <button class="modal-close" onclick="closePatientProfileModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="currentPatientId">
+                
+                <!-- Personal Information Section -->
+                <div class="profile-section">
+                    <h3>Personal Information</h3>
+                    <form id="patientInfoForm">
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="patientFullName" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="patientEmail" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" id="patientPhone" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="patientDOB" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea id="patientAddress" class="form-control" rows="2" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                    </form>
+                </div>
+
+                <!-- Treatment Session Documentation Section -->
+                <div class="profile-section">
+                    <div class="section-header-inline">
+                        <h3>Treatment Session Documentation</h3>
+                        <button onclick="showUploadSessionImageModal()" class="btn btn-primary btn-sm">
+                            + Upload Session Photo
+                        </button>
+                    </div>
+                    <div id="patientSessionImages" class="session-images-list"></div>
+                </div>
+
+                <!-- Medical History Section -->
+                <div class="profile-section">
+                    <div class="section-header-inline">
+                        <h3>Patient Chart - Medical History</h3>
+                        <button onclick="showAddMedicalHistoryModal()" class="btn btn-primary btn-sm">
+                            + Add Medical Record
+                        </button>
+                    </div>
+                    <div id="patientMedicalHistory" class="medical-history-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Session Image Modal -->
+    <div id="uploadSessionImageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Upload Treatment Session Photo</div>
+            <form id="uploadSessionImageForm">
+                <div class="form-group">
+                    <label>Session Title</label>
+                    <input type="text" id="sessionTitle" class="form-control" placeholder="e.g., Root Canal Procedure" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="sessionDate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Procedure/Service</label>
+                    <select id="sessionProcedure" class="form-control" required>
+                        <option value="">Select Procedure</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Dentist</label>
+                    <select id="sessionDentist" class="form-control" required>
+                        <option value="">Select Dentist</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Photo Type</label>
+                    <select id="sessionPhotoType" class="form-control" required>
+                        <option value="Before">Before Treatment</option>
+                        <option value="During">During Treatment</option>
+                        <option value="After">After Treatment</option>
+                        <option value="X-Ray">X-Ray</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Photo Label</label>
+                    <input type="text" id="sessionPhotoLabel" class="form-control" placeholder="e.g., Upper right molar">
+                </div>
+                <div class="form-group">
+                    <label>Image File</label>
+                    <input type="file" id="sessionImageFile" class="form-control" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes/Description</label>
+                    <textarea id="sessionDescription" class="form-control" rows="3" placeholder="Additional notes about this session..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeUploadSessionImageModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload Photo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Medical History Modal -->
+    <div id="addMedicalHistoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add Medical History Record</div>
+            <form id="addMedicalHistoryForm">
+                <div class="form-group">
+                    <label>Service/Procedure</label>
+                    <select id="medHistoryService" class="form-control" required>
+                        <option value="">Select Service</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Doctor</label>
+                    <select id="medHistoryDoctor" class="form-control" required>
+                        <option value="">Select Doctor</option>
+                    </select>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="medHistoryDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" id="medHistoryTime" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Treatment Notes</label>
+                    <textarea id="medHistoryTreatment" class="form-control" rows="3" placeholder="Describe the treatment provided..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea id="medHistoryRemarks" class="form-control" rows="3" placeholder="Additional remarks or observations..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddMedicalHistoryModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Medical History Modal -->
+    <div id="editMedicalHistoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Medical History Record</div>
+            <form id="editMedicalHistoryForm">
+                <input type="hidden" id="editMedHistoryId">
+                <div class="form-group">
+                    <label>Service/Procedure</label>
+                    <input type="text" id="editMedHistoryService" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Doctor</label>
+                    <input type="text" id="editMedHistoryDoctor" class="form-control" readonly>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="text" id="editMedHistoryDate" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="text" id="editMedHistoryTime" class="form-control" readonly>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Treatment Notes</label>
+                    <textarea id="editMedHistoryTreatment" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea id="editMedHistoryRemarks" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditMedicalHistoryModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Details Modal -->
+    <div id="appointmentDetailsModal" class="modal">
+        <div class="modal-content appointment-details-modal">
+            <div class="modal-header">
+                <span>📅 Appointment Details</span>
+                <button class="modal-close" onclick="closeAppointmentDetailsModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="appointmentDetailsContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closeAppointmentDetailsModal()">Go Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Status Modal -->
+    <div id="changeStatusModal" class="modal">
+        <div class="modal-content change-status-modal">
+            <div class="modal-header">
+                <span>📝 Change Appointment Status</span>
+                <button class="modal-close" onclick="closeChangeStatusModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="changeStatusAppointmentId">
+                <div id="changeStatusInfo" class="status-info-card"></div>
+                <p style="color: var(--text-color); margin: 1.5rem 0 1rem 0; font-size: 1rem;">
+                    Select the new status for this appointment:
+                </p>
+                <div class="status-buttons-grid">
+                    <button class="status-btn status-btn-pending" onclick="updateAppointmentStatus('pending')">
+                        <span class="status-icon">⏳</span>
+                        <span class="status-label">Pending</span>
+                    </button>
+                    <button class="status-btn status-btn-confirmed" onclick="updateAppointmentStatus('confirmed')">
+                        <span class="status-icon">✓</span>
+                        <span class="status-label">Confirmed</span>
+                    </button>
+                    <button class="status-btn status-btn-completed" onclick="updateAppointmentStatus('completed')">
+                        <span class="status-icon">✓✓</span>
+                        <span class="status-label">Completed</span>
+                    </button>
+                    <button class="status-btn status-btn-cancelled" onclick="updateAppointmentStatus('cancelled')">
+                        <span class="status-icon">✕</span>
+                        <span class="status-label">Cancelled</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeChangeStatusModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Re-Authentication Modal for Audit Log Operations -->
+    <div id="reauthModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">🔒 Re-Authentication Required</h2>
+                <button class="modal-close" onclick="closeReauthModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    For security purposes, you must re-enter your admin credentials to perform this action on the audit log.
+                </p>
+                <form id="reauthForm" onsubmit="handleReauthSubmit(event)">
+                    <div class="form-group">
+                        <label for="reauthUsername">Username</label>
+                        <input type="text" id="reauthUsername" class="form-control" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="reauthPassword">Password</label>
+                        <div style="position: relative;">
+                            <input type="password" id="reauthPassword" class="form-control" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" onclick="togglePassword('reauthPassword', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.25rem; color: var(--text-secondary);">👁️</button>
+                        </div>
+                    </div>
+                    <div id="reauthError" style="display: none; color: var(--danger); margin-bottom: 1rem; padding: 0.75rem; background: rgba(220, 53, 69, 0.1); border-radius: var(--radius-md);"></div>
+                    <div class="modal-footer" style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeReauthModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Confirm & Proceed</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="../common/storage.js"></script>
+    <script src="../common/common.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
+
